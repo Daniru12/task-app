@@ -12,16 +12,16 @@
   </div>
 
   <div class="row g-4 align-items-start">
-    <div class="col-lg-4">
+    <div class="col-12 col-lg-3 order-1 order-lg-1">
       <div class="panel-card">
         <div class="panel-header">
-          <h2>New Record</h2>
-          <p>Add verified payment details</p>
+          <h2>{{ (isEditing$ | async) ? 'Edit Record' : 'New Record' }}</h2>
+          <p>{{ (isEditing$ | async) ? 'Update the selected payment details' : 'Add verified payment details' }}</p>
         </div>
         <app-record-form></app-record-form>
       </div>
     </div>
-    <div class="col-lg-8">
+    <div class="col-12 col-lg-9 order-2 order-lg-2">
       <div class="panel-card">
         <div class="panel-header">
           <h2>Submitted Records</h2>

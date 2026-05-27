@@ -18,28 +18,49 @@
       <table class="table table-sm align-middle text-center app-table">
         <thead>
           <tr>
-            <th>Name</th>
-            <th>Email</th>
-            <th>Phone</th>
-            <th class="text-end">Amount</th>
-            <th>Deleted At</th>
+            <th><span class="th-title">Name</span></th>
+            <th><span class="th-title">Email</span></th>
+            <th><span class="th-title">Phone</span></th>
+            <th class="text-end">
+              <span class="th-title">Amount</span>
+              <span class="th-sub">Before discount</span>
+            </th>
+            <th>
+              <span class="th-title">Discount Type</span>
+              <span class="th-sub">Amount or %</span>
+            </th>
+            <th class="text-end">
+              <span class="th-title">Discount</span>
+              <span class="th-sub">Applied</span>
+            </th>
+            <th class="text-end">
+              <span class="th-title">Discounted Amount</span>
+              <span class="th-sub">Final total</span>
+            </th>
+            <th>
+              <span class="th-title">Deleted At</span>
+              <span class="th-sub">Timestamp</span>
+            </th>
           </tr>
         </thead>
         <tbody>
           <tr *ngFor="let r of deleted$ | async">
-            <td class="text-start fw-semibold">{{ r.name }}</td>
+            <td class="text-center fw-semibold">{{ r.name }}</td>
             <td class="text-start text-muted">{{ r.email }}</td>
             <td class="text-start">{{ r.countryDialCode }} {{ r.phone }}</td>
             <td class="text-end fw-semibold">{{ r.amount | number: '1.2-2' }}</td>
+            <td class="text-center">{{ r.discountType ? r.discountType : 'Amount' }}</td>
+            <td class="text-end">{{ getDiscountApplied(r) | number: '1.2-2' }}</td>
+            <td class="text-end fw-semibold">{{ getDiscountedAmount(r) | number: '1.2-2' }}</td>
             <td class="text-muted">{{ r.deletedAt | date: 'medium' }}</td>
           </tr>
           <tr *ngIf="(deleted$ | async)?.length === 0">
-            <td colspan="5" class="text-center text-muted py-4">No deleted records yet.</td>
+            <td colspan="8" class="text-center text-muted py-4">No deleted records yet.</td>
           </tr>
         </tbody>
         <tfoot>
           <tr>
-            <td colspan="3" class="text-end fw-semibold">Total Deleted Amount</td>
+            <td colspan="6" class="text-end fw-semibold">Total Deleted Amount </td>
             <td class="text-end fw-bold">{{ total$ | async | number: '1.2-2' }}</td>
             <td></td>
           </tr>

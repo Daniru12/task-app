@@ -1,22 +1,31 @@
 import { Injectable } from '@angular/core';
 import { HttpClient } from '@angular/common/http';
 import { BehaviorSubject, Observable } from 'rxjs';
-import { map, tap } from 'rxjs/operators';
+import { map, switchMap, tap } from 'rxjs/operators';
 import { Record } from '../models/record';
 
 @Injectable({ providedIn: 'root' })
 export class RecordService {
   private apiUrl = 'http://localhost:3000/records';
+  private deletedApiUrl = 'http://localhost:3000/deletedRecords';
   records$ = new BehaviorSubject<Record[]>([]);
   deletedRecords$ = new BehaviorSubject<Record[]>([]);
+  editing$ = new BehaviorSubject<Record | null>(null);
 
   constructor(private http: HttpClient) {
     this.loadAll();
+    this.loadDeleted();
   }
 
   private loadAll(): void {
     this.http.get<Record[]>(this.apiUrl).subscribe(data => {
       this.records$.next(this.sortRecords(data));
+    });
+  }
+
+  private loadDeleted(): void {
+    this.http.get<Record[]>(this.deletedApiUrl).subscribe(data => {
+      this.deletedRecords$.next(data);
     });
   }
 
@@ -35,17 +44,29 @@ export class RecordService {
     );
   }
 
+  updateRecord(id: number, data: Omit<Record, 'id'>): Observable<Record> {
+    return this.http.put<Record>(`${this.apiUrl}/${id}`, data).pipe(
+      tap(updated => {
+        const next = this.sortRecords(
+          this.records$.value.map(record => record.id === id ? updated : record)
+        );
+        this.records$.next(next);
+      })
+    );
+  }
+
   removeRecord(record: Record): Observable<void> {
-    return this.http.delete<void>(`${this.apiUrl}/${record.id}`).pipe(
+    const deleted = {
+      ...record,
+      isDeleted: true,
+      deletedAt: new Date().toISOString()
+    };
+
+    return this.http.post<Record>(this.deletedApiUrl, deleted).pipe(
+      switchMap(() => this.http.delete<void>(`${this.apiUrl}/${record.id}`)),
       tap(() => {
         const next = this.sortRecords(this.records$.value.filter(r => r.id !== record.id));
         this.records$.next(next);
-
-        const deleted = {
-          ...record,
-          isDeleted: true,
-          deletedAt: new Date().toISOString()
-        };
         this.deletedRecords$.next([deleted, ...this.deletedRecords$.value]);
       })
     );
@@ -53,5 +74,13 @@ export class RecordService {
 
   private sortRecords(records: Record[]): Record[] {
     return [...records].sort((a, b) => b.amount - a.amount);
+  }
+
+  setEditingRecord(record: Record): void {
+    this.editing$.next(record);
+  }
+
+  clearEditingRecord(): void {
+    this.editing$.next(null);
   }
 }

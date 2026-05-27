@@ -26,18 +26,23 @@ export class RecordTableComponent implements OnInit {
       map(([records, search]) => {
         const term = String(search ?? '').trim().toLowerCase();
 
-        return records.filter(record => {
+        const filtered = records.filter(record => {
           if (term) {
-            const haystack = `${record.name} ${record.email} ${record.phone} ${record.countryDialCode} ${record.countryCode}`.toLowerCase();
+            const haystack = `${record.name} ${record.email} ${record.phone} ${record.countryDialCode} ${record.countryCode} ${record.amount} ${record.discount} ${record.discountType}`.toLowerCase();
             if (!haystack.includes(term)) return false;
           }
           return true;
         });
+
+        return filtered.sort((a, b) => this.getDiscountedAmount(b) - this.getDiscountedAmount(a));
       })
     );
 
     this.total$ = this.records$.pipe(
-      map(records => records.reduce((sum, r) => sum + r.amount, 0))
+      map(records => records.reduce((sum, r) => {
+        const discounted = r.discountedAmount ?? r.amount;
+        return sum + discounted;
+      }, 0))
     );
   }
 
@@ -48,5 +53,29 @@ export class RecordTableComponent implements OnInit {
     this.svc.removeRecord(record).subscribe({
       error: () => {}
     });
+  }
+
+  getDiscountApplied(record: Record): number {
+    const amount = Number(record.amount ?? 0);
+    const discount = Number(record.discount ?? 0);
+    const type = record.discountType ?? 'Amount';
+
+    if (type === 'Percentage (%)') {
+      return (amount * discount) / 100;
+    }
+
+    return discount;
+  }
+
+  getDiscountedAmount(record: Record): number {
+    if (record.discountedAmount !== null && record.discountedAmount !== undefined) {
+      return record.discountedAmount;
+    }
+
+    return Math.max(0, Number(record.amount ?? 0) - this.getDiscountApplied(record));
+  }
+
+  edit(record: Record): void {
+    this.svc.setEditingRecord(record);
   }
 }

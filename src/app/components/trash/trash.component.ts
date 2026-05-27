@@ -16,7 +16,27 @@ export class TrashComponent {
   constructor(private svc: RecordService) {
     this.deleted$ = this.svc.deletedRecords$;
     this.total$ = this.deleted$.pipe(
-      map(records => records.reduce((sum, r) => sum + r.amount, 0))
+      map(records => records.reduce((sum, r) => sum + this.getDiscountedAmount(r), 0))
     );
+  }
+
+  getDiscountApplied(record: Record): number {
+    const amount = Number(record.amount ?? 0);
+    const discount = Number(record.discount ?? 0);
+    const type = record.discountType ?? 'Amount';
+
+    if (type === 'Percentage (%)') {
+      return (amount * discount) / 100;
+    }
+
+    return discount;
+  }
+
+  getDiscountedAmount(record: Record): number {
+    if (record.discountedAmount !== null && record.discountedAmount !== undefined) {
+      return record.discountedAmount;
+    }
+
+    return Math.max(0, Number(record.amount ?? 0) - this.getDiscountApplied(record));
   }
 }
