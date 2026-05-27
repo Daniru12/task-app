@@ -1,0 +1,53 @@
+{
+  "records": [
+    {
+      "name": "kasun",
+      "email": "kasun@codevus.com",
+      "countryCode": "LK",
+      "countryDialCode": "+94",
+      "phone": "718469851",
+      "amount": 2850.3,
+      "discount": 10,
+      "discountType": "Percentage (%)",
+      "discountedAmount": 2565.2700000000004,
+      "id": 3
+    },
+    {
+      "name": "Punsith",
+      "email": "punsith@gmail.com",
+      "countryCode": "LK",
+      "countryDialCode": "+94",
+      "phone": "711038068",
+      "amount": 8800,
+      "discount": 20,
+      "discountType": "Percentage (%)",
+      "discountedAmount": 7040,
+      "id": 4
+    },
+    {
+      "name": "test daniru",
+      "email": "testd@gmail.com",
+      "countryCode": "LK",
+      "countryDialCode": "+94",
+      "phone": "715487962",
+      "amount": 5000,
+      "discount": 200,
+      "discountType": "Amount",
+      "discountedAmount": 4800,
+      "id": 5
+    }
+  ],
+  "deletedRecords": [
+    {
+      "name": "Dairu",
+      "email": "daniru@gmail.com",
+      "countryCode": "LK",
+      "countryDialCode": "+94",
+      "phone": "711038064",
+      "amount": 2000,
+      "id": 2,
+      "isDeleted": true,
+      "deletedAt": "2026-05-27T05:11:43.148Z"
+    }
+  ]
+}
