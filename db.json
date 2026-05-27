@@ -1,0 +1,22 @@
+{
+  "records": [
+    {
+      "name": "Dairu",
+      "email": "daniru@gmail.com",
+      "countryCode": "LK",
+      "countryDialCode": "+94",
+      "phone": "711038064",
+      "amount": 2000,
+      "id": 2
+    },
+    {
+      "name": "kasun",
+      "email": "kasun@codevus.com",
+      "countryCode": "LK",
+      "countryDialCode": "+94",
+      "phone": "718469851",
+      "amount": 2850.3,
+      "id": 3
+    }
+  ]
+}

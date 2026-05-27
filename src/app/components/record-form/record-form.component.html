@@ -1,0 +1,85 @@
+<form class="app-form" [formGroup]="form" (ngSubmit)="submit()">
+  <div class="mb-2 row align-items-center">
+    <label class="col-4 col-form-label col-form-label-sm">Name :</label>
+    <div class="col-8">
+      <input class="form-control form-control-sm" formControlName="name"
+             [class.is-invalid]="(submitted || f.name.touched || f.name.dirty) && f.name.invalid">
+      <div class="invalid-feedback"
+           *ngIf="submitted || f.name.touched || f.name.dirty">
+        <span *ngIf="f.name.errors?.required">Name is required.</span>
+        <span *ngIf="f.name.errors?.minlength">Name must be at least 2 characters.</span>
+      </div>
+    </div>
+  </div>
+
+  <div class="mb-2 row align-items-center">
+    <label class="col-4 col-form-label col-form-label-sm">Email :</label>
+    <div class="col-8">
+      <input class="form-control form-control-sm" type="email" formControlName="email"
+             [class.is-invalid]="(submitted || f.email.touched || f.email.dirty) && f.email.invalid">
+      <div class="invalid-feedback"
+           *ngIf="submitted || f.email.touched || f.email.dirty">
+        <span *ngIf="f.email.errors?.required">Email is required.</span>
+        <span *ngIf="f.email.errors?.pattern">Enter a valid email address with a public domain.</span>
+        <span *ngIf="f.email.errors?.duplicateEmail">This email is already used.</span>
+      </div>
+    </div>
+  </div>
+
+  <div class="mb-2 row align-items-center">
+    <label class="col-4 col-form-label col-form-label-sm">Country :</label>
+    <div class="col-8">
+      <select class="form-select form-select-sm" formControlName="country"
+              [class.is-invalid]="(submitted || f.country.touched || f.country.dirty) && f.country.invalid">
+        <option *ngFor="let country of countries" [value]="country.code">
+          {{ country.flag }} {{ country.name }} ({{ country.dialCode }})
+        </option>
+      </select>
+      <div class="invalid-feedback"
+           *ngIf="submitted || f.country.touched || f.country.dirty">
+        Country is required.
+      </div>
+    </div>
+  </div>
+
+  <div class="mb-2 row align-items-center">
+    <label class="col-4 col-form-label col-form-label-sm">Phone :</label>
+    <div class="col-8">
+      <input class="form-control form-control-sm" formControlName="phone"
+             [attr.maxlength]="selectedCountry?.phoneLength || null"
+             [class.is-invalid]="(submitted || f.phone.touched || f.phone.dirty) && f.phone.invalid">
+      <div class="invalid-feedback"
+           *ngIf="submitted || f.phone.touched || f.phone.dirty">
+        <span *ngIf="f.phone.errors?.required">Phone is required.</span>
+        <span *ngIf="f.phone.errors?.pattern">Phone must contain digits only.</span>
+        <span *ngIf="f.phone.errors?.phoneTooShort">
+          Phone must be {{ f.phone.errors?.phoneTooShort?.required }} digits.
+        </span>
+        <span *ngIf="f.phone.errors?.phoneTooLong">
+          Phone cannot exceed {{ f.phone.errors?.phoneTooLong?.required }} digits.
+        </span>
+        <span *ngIf="f.phone.errors?.duplicatePhone">This phone number is already used.</span>
+      </div>
+    </div>
+  </div>
+
+  <div class="mb-3 row align-items-center">
+    <label class="col-4 col-form-label col-form-label-sm">Amount :</label>
+    <div class="col-8">
+      <input class="form-control form-control-sm" type="number" min="0" formControlName="amount"
+             [class.is-invalid]="(submitted || f.amount.touched || f.amount.dirty) && f.amount.invalid">
+      <div class="invalid-feedback"
+           *ngIf="submitted || f.amount.touched || f.amount.dirty">
+        <span *ngIf="f.amount.errors?.required">Amount is required.</span>
+        <span *ngIf="f.amount.errors?.min">Amount must be 0 or more.</span>
+        <span *ngIf="f.amount.errors?.max">Amount must be 1,000,000 or less.</span>
+      </div>
+    </div>
+  </div>
+
+  <div *ngIf="errorMsg" class="alert alert-danger py-2">{{ errorMsg }}</div>
+
+  <div class="d-flex justify-content-center">
+    <button class="btn btn-success btn-sm px-4" type="submit">Submit</button>
+  </div>
+</form>

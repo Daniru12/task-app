@@ -1,0 +1,34 @@
+<div class="page-shell">
+  <div class="page-hero">
+    <div>
+      <p class="page-kicker">Task Dashboard</p>
+      <h1 class="page-title">Payments Record Manager</h1>
+      <p class="page-subtitle">Capture, review, and keep totals accurate in one view.</p>
+    </div>
+    <div class="page-actions">
+      <a class="page-link" routerLink="/trash">History</a>
+      <div class="page-badge">Live</div>
+    </div>
+  </div>
+
+  <div class="row g-4 align-items-start">
+    <div class="col-lg-4">
+      <div class="panel-card">
+        <div class="panel-header">
+          <h2>New Record</h2>
+          <p>Add verified payment details</p>
+        </div>
+        <app-record-form></app-record-form>
+      </div>
+    </div>
+    <div class="col-lg-8">
+      <div class="panel-card">
+        <div class="panel-header">
+          <h2>Submitted Records</h2>
+          <p>Search by name, email, or phone</p>
+        </div>
+        <app-record-table></app-record-table>
+      </div>
+    </div>
+  </div>
+</div>
