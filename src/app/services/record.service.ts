@@ -7,7 +7,7 @@ import { Record } from '../models/record';
 @Injectable({ providedIn: 'root' })
 export class RecordService {
   private apiUrl = 'http://localhost:3000/records';
-  private deletedApiUrl = 'http://localhost:3000/deletedRecords';
+  private deletedApiUrl = 'http://localhost:3000/records/deleted';
   records$ = new BehaviorSubject<Record[]>([]);
   deletedRecords$ = new BehaviorSubject<Record[]>([]);
   editing$ = new BehaviorSubject<Record | null>(null);
@@ -56,20 +56,13 @@ export class RecordService {
   }
 
   removeRecord(record: Record): Observable<void> {
-    const deleted = {
-      ...record,
-      isDeleted: true,
-      deletedAt: new Date().toISOString()
-    };
-
-    return this.http.post<Record>(this.deletedApiUrl, deleted).pipe(
-      switchMap(() => this.http.delete<void>(`${this.apiUrl}/${record.id}`)),
-      tap(() => {
+    return this.http.delete<Record>(`${this.apiUrl}/${record.id}`).pipe(
+      map(deletedRecord => {
         const next = this.sortRecords(this.records$.value.filter(r => r.id !== record.id));
         this.records$.next(next);
-        this.deletedRecords$.next([deleted, ...this.deletedRecords$.value]);
+        this.deletedRecords$.next([deletedRecord, ...this.deletedRecords$.value]);
       })
-    );
+    ) as unknown as Observable<void>;
   }
 
   private sortRecords(records: Record[]): Record[] {
